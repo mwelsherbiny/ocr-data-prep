@@ -1,0 +1,8 @@
+.venv/
+.env
+__pycache__/
+.DS_Store
+raw_drive/
+staged_drive/
+combined_dataset/
+final_dataset/
