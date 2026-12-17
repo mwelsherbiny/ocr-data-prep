@@ -10,8 +10,8 @@ Pipeline for extracting, verifying, and packaging handwritten **English text** a
 flowchart TD
     A["raw_drive/ (math/ & paragraph/)"] --> B["1. prep_drive.py\nEXIF upright, trim dark bars, VLM OCR + CER QA"]
     B --> C["2. review_ui.py\nLocal web UI for visual QA & edits"]
-    C --> D["3. build_combined_dataset.py\nRGB JPEG 1536px, math spacing, GNHK merge, dedup & writer-disjoint split"]
-    D --> E["Hugging Face Dataset\nMwelsherbiny/ocr-dataset (1,037 rows)"]
+    C --> D["3. build_combined_dataset.py\nRGB JPEG 1536px, unified LaTeX/math spacing,\nGNHK + HME100K + MathWriting merge, dedup & split"]
+    D --> E["Hugging Face Dataset\nMwelsherbiny/ocr-dataset (2,037 rows)"]
 ```
 
 ## Setup
@@ -41,22 +41,22 @@ python build_combined_dataset.py --max-dim 1536 --push --hf-repo Mwelsherbiny/oc
 | Column | Type | Description |
 | :--- | :--- | :--- |
 | `image` | `Image` | Upright RGB JPEG (`quality=95`, max side `1536px`) |
-| `text` | `string` | Verbatim handwritten English & math (printed text & Arabic omitted) |
-| `source` | `string` | `"student_sheets"` or `"gnhk"` |
+| `text` | `string` | Verbatim handwritten English & raw LaTeX math (printed text & non-English omitted) |
+| `source` | `string` | `"student_sheets"`, `"gnhk"`, `"hme100k"`, or `"mathwriting"` |
 | `domain` | `string` | `"text"` or `"math"` |
-| `writer_id` | `string` | Writer ID used for strict writer-disjoint splits (`0` overlap) |
-| `file_name` | `string` | Unique image ID (`student_<domain>_<writer>_<id>.jpg` or `gnhk_<id>.jpg`) |
+| `writer_id` | `string` | Writer/source ID used for strict disjoint splits (`0` overlap) |
+| `file_name` | `string` | Unique image ID (`student_*`, `gnhk_*`, `hme100k_*`, `mathwriting_*`) |
 
-## Splits (1,037 Unique Rows, ~410 MB)
+## Splits (2,037 Unique Rows, ~421 MB)
 
-| Split | Rows | Share | GNHK Text | Student Text | Student Math |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| `train` | 798 | 77.0% | 511 | 144 | 143 |
-| `validation` | 120 | 11.6% | 86 | 17 | 17 |
-| `test` | 119 | 11.5% | 85 | 17 | 17 |
+| Split | Rows | Share | GNHK (`text`) | Student (`text`) | Student (`math`) | HME100K (`math`) | MathWriting (`math`) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `train` | 1,548 | 76.0% | 511 | 144 | 143 | 450 | 300 |
+| `validation` | 245 | 12.0% | 86 | 17 | 17 | 75 | 50 |
+| `test` | 244 | 12.0% | 85 | 17 | 17 | 75 | 50 |
 
 ## Key Design Choices
-- **Unified labeling rule**: Every row transcribes all handwritten English text and math equations while ignoring printed form/notebook text and Arabic script.
-- **Math normalization**: Operator spacing (`w1 * x1`, `sigmoid(z1)`, `dL/dw1`) is standardized on equation lines (`=`) while preserving English headers and exact student spelling/casing.
-- **No leakage**: Exact image duplicates are removed across splits, and writers are strictly disjoint across `train`, `validation`, and `test`.
-- **RGB & natural margins**: Images stay RGB (preserves ink vs. ruled lines) with natural paper/desk margins to match real phone photos.
+- **Unified labeling rule**: Text rows transcribe all handwritten English verbatim (ignoring printed text and non-English scripts); math rows use visual-faithful raw LaTeX (stacked fractions → `\frac{a}{b}`, inline slashes → `dL/dw1`).
+- **Cohesive math normalization**: Operator and comma spacing (`=`, `+`, `-`, `\times`, `\cdot`, `\geq`, etc.) and LaTeX aliases (`\leq`, `\geq`, `\neq`, `\rightarrow`) are standardized across `student_sheets`, `hme100k`, and `mathwriting`.
+- **No leakage**: Exact image duplicates are removed across splits, official benchmark splits are respected, and writers are strictly disjoint across `train`, `validation`, and `test`.
+- **RGB & natural margins**: Images stay upright RGB JPEGs (`quality=95`, max `1536px`).

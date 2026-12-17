@@ -195,6 +195,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <option value="all">Source: All</option>
       <option value="student_sheets">Student Sheets</option>
       <option value="gnhk">GNHK</option>
+      <option value="hme100k">HME100K</option>
+      <option value="mathwriting">MathWriting</option>
     </select>
     <select id="filter-domain">
       <option value="all">Domain: All</option>
