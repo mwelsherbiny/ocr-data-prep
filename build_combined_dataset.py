@@ -318,7 +318,7 @@ def main():
     parser.add_argument("--test-ratio", type=float, default=0.10, help="Student sheets test writer ratio (default: 0.10)")
     parser.add_argument("--hme100k-train", type=int, default=450, help="HME100K train samples (default: 450)")
     parser.add_argument("--hme100k-eval", type=int, default=150, help="HME100K val+test samples split 50/50 (default: 150)")
-    parser.add_argument("--mathwriting-train", type=int, default=300, help="MathWriting train samples (default: 300)")
+    parser.add_argument("--mathwriting-train", type=int, default=1100, help="MathWriting train samples (default: 1100)")
     parser.add_argument("--mathwriting-val", type=int, default=50, help="MathWriting val samples (default: 50)")
     parser.add_argument("--mathwriting-test", type=int, default=50, help="MathWriting test samples (default: 50)")
     parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42)")
